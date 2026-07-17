@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vitalis — Konsultasi Kesehatan Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B1F3A;
+    --ink-soft:#132a4d;
+    --blue:#2451B8;
+    --blue-dark:#183b8f;
+    --sky:#EAF1FC;
+    --paper:#FFFFFF;
+    --amber:#F2994A;
+    --amber-bg:#FDF1E4;
+    --red:#D64545;
+    --red-bg:#FBEAEA;
+    --green:#2E9E6B;
+    --green-bg:#E8F6EF;
+    --slate:#5B6B7C;
+    --border:#DCE6F5;
+    --font-display:'Fraunces', serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:var(--font-body);
+    background:var(--sky);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .hidden{display:none !important;}
+  button{font-family:inherit;}
+  ::selection{background:var(--blue);color:#fff;}
+
+  /* signature element: heartbeat / vitals line divider */
+  .vitals-line{width:100%;height:34px;overflow:hidden;}
+  .vitals-line svg{width:200%;height:100%;animation:vitals-scroll 6s linear infinite;}
+  @keyframes vitals-scroll{
+    from{transform:translateX(0);}
+    to{transform:translateX(-50%);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .vitals-line svg{animation:none;}
+  }
+
+  /* AUTH SCREEN split layout */
+  #authScreen{min-height:100vh;display:flex;}
+  .auth-brand{
+    flex:1 1 46%;
+    background:radial-gradient(circle at 20% 20%, #16305c 0%, var(--ink) 55%, #071328 100%);
+    color:#fff;
+    padding:56px 48px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    position:relative;
+    overflow:hidden;
+  }
+  .auth-brand::after{
+    content:"";
+    position:absolute;
+    right:-120px;top:-120px;
+    width:340px;height:340px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(36,81,184,0.35), transparent 70%);
+  }
+  .brand-mark{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:22px;font-weight:600;letter-spacing:0.02em;z-index:1;}
+  .brand-mark .dot{width:10px;height:10px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(242,153,74,0.25);}
+  .brand-copy{z-index:1;max-width:440px;}
+  .eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#9db6e8;margin-bottom:18px;}
+  .brand-copy h1{font-family:var(--font-display);font-size:40px;line-height:1.15;font-weight:600;margin-bottom:18px;}
+  .brand-copy p{color:#c4d3ef;font-size:15px;line-height:1.7;}
+  .brand-stats{display:flex;gap:32px;margin-top:32px;z-index:1;}
+  .brand-stats div b{display:block;font-family:var(--font-mono);font-size:22px;color:#fff;}
+  .brand-stats div span{font-size:12px;color:#9db6e8;}
+  .brand-foot{z-index:1;font-size:12px;color:#7d93bf;}
+  .brand-foot .vitals-line{margin-bottom:14px;opacity:0.7;}
+
+  .auth-panel{flex:1 1 54%;display:flex;align-items:center;justify-content:center;padding:40px 24px;}
+  .auth-card{width:100%;max-width:420px;}
+  .auth-card h2{font-family:var(--font-display);font-size:26px;font-weight:600;margin-bottom:6px;}
+  .auth-card .sub{color:var(--slate);font-size:13.5px;margin-bottom:26px;}
+  .demo-tag{
+    background:var(--sky);
+    border:1px solid var(--border);
+    border-left:3px solid var(--blue);
+    border-radius:6px;
+    padding:12px 14px;
+    margin-bottom:22px;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    line-height:1.6;
+  }
+  .demo-tag b{font-family:var(--font-mono);color:var(--blue-dark);}
+
+  .tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:22px;}
+  .tab-btn{flex:1;border:none;background:transparent;padding:10px 0;font-weight:600;color:var(--slate);cursor:pointer;font-size:14px;border-bottom:2px solid transparent;transition:.2s;}
+  .tab-btn.active{color:var(--blue);border-bottom-color:var(--blue);}
+
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--ink-soft);letter-spacing:0.01em;}
+  .field input{width:100%;padding:12px 13px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;outline:none;transition:.2s;font-family:var(--font-body);background:#fbfdff;}
+  .field input:focus{border-color:var(--blue);background:#fff;}
+
+  .btn-primary{width:100%;padding:13px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-size:14.5px;font-weight:600;cursor:pointer;transition:.2s;margin-top:4px;letter-spacing:0.01em;}
+  .btn-primary:hover{background:var(--blue-dark);}
+  .btn-demo{width:100%;padding:11px;background:transparent;color:var(--blue-dark);border:1.5px dashed var(--blue);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;margin-top:10px;}
+  .btn-demo:hover{background:var(--sky);}
+  .auth-msg{text-align:left;font-size:12.5px;margin-top:12px;min-height:16px;font-weight:500;}
+  .auth-msg.error{color:var(--red);}
+  .auth-msg.success{color:var(--green);}
+
+  /* APP SCREEN */
+  #appScreen{display:none;min-height:100vh;flex-direction:column;}
+  header.topbar{background:var(--paper);padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+  .topbar .brand-mark{color:var(--ink);}
+  .topbar .brand-mark .dot{background:var(--blue);box-shadow:0 0 0 4px rgba(36,81,184,0.15);}
+  .user-chip{display:flex;align-items:center;gap:12px;font-size:13px;}
+  .user-chip .avatar{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;font-family:var(--font-mono);}
+  .user-meta{line-height:1.3;}
+  .user-meta .name{font-weight:600;color:var(--ink);}
+  .user-meta .role{font-size:11px;color:var(--slate);}
+  .btn-logout{background:none;border:1.5px solid var(--border);padding:8px 16px;border-radius:7px;cursor:pointer;font-size:12.5px;color:var(--ink-soft);font-weight:600;}
+  .btn-logout:hover{border-color:var(--red);color:var(--red);}
+
+  main.app-body{flex:1;display:flex;max-width:1180px;width:100%;margin:0 auto;gap:22px;padding:24px 20px;}
+
+  aside.side{flex:0 0 260px;display:flex;flex-direction:column;gap:16px;}
+  .card{background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:18px;}
+  .card h3{font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--slate);margin-bottom:14px;font-weight:700;}
+  .status-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13px;border-bottom:1px dashed var(--border);}
+  .status-row:last-child{border-bottom:none;}
+  .status-row span.val{font-family:var(--font-mono);font-weight:600;color:var(--blue-dark);}
+  .tip-item{font-size:12.5px;color:var(--ink-soft);line-height:1.55;padding:8px 0;border-bottom:1px solid var(--border);}
+  .tip-item:last-child{border-bottom:none;}
+  .emergency-card{background:var(--red-bg);border:1px solid #f3caca;}
+  .emergency-card h3{color:var(--red);}
+  .emergency-card p{font-size:12.5px;line-height:1.6;color:#8a2f2f;}
+  .emergency-card b{font-family:var(--font-mono);}
+
+  .chat-panel{flex:1;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--border);border-radius:12px;overflow:hidden;min-height:640px;}
+  .chat-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+  .chat-head h2{font-family:var(--font-display);font-size:18px;font-weight:600;}
+  .chat-head p{font-size:12px;color:var(--slate);margin-top:3px;}
+  .session-pill{font-family:var(--font-mono);font-size:11px;background:var(--sky);color:var(--blue-dark);padding:5px 10px;border-radius:20px;border:1px solid var(--border);}
+
+  .chat-body{flex:1;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:16px;}
+  .msg-row{display:flex;flex-direction:column;max-width:78%;}
+  .msg-row.user{align-self:flex-end;align-items:flex-end;}
+  .msg-row.bot{align-self:flex-start;align-items:flex-start;}
+  .msg-meta{font-family:var(--font-mono);font-size:10.5px;color:var(--slate);margin-bottom:5px;display:flex;gap:8px;align-items:center;}
+  .sev-badge{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:10px;letter-spacing:0.03em;text-transform:uppercase;}
+  .sev-normal{background:var(--green-bg);color:var(--green);}
+  .sev-perhatian{background:var(--amber-bg);color:#b5670f;}
+  .sev-darurat{background:var(--red-bg);color:var(--red);}
+
+  .msg{padding:12px 15px;border-radius:12px;font-size:14px;line-height:1.6;white-space:pre-wrap;}
+  .msg-row.bot .msg{background:var(--sky);border:1px solid var(--border);border-top-left-radius:3px;color:var(--ink-soft);}
+  .msg-row.user .msg{background:var(--ink);color:#fff;border-top-right-radius:3px;}
+
+  .quick-replies{display:flex;flex-wrap:wrap;gap:8px;padding:0 22px 14px;}
+  .qr-btn{background:var(--paper);border:1px solid var(--border);color:var(--ink-soft);padding:7px 13px;font-size:12px;border-radius:20px;cursor:pointer;font-weight:600;transition:.15s;}
+  .qr-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue);}
+
+  .chat-input{display:flex;gap:10px;padding:16px 20px;border-top:1px solid var(--border);background:#fbfdff;}
+  .chat-input input{flex:1;padding:13px 16px;border-radius:24px;border:1.5px solid var(--border);font-size:14px;outline:none;font-family:var(--font-body);}
+  .chat-input input:focus{border-color:var(--blue);}
+  .chat-input button{background:var(--blue);color:#fff;border:none;width:48px;height:48px;border-radius:50%;cursor:pointer;font-size:17px;flex-shrink:0;}
+  .chat-input button:hover{background:var(--blue-dark);}
+
+  footer.disclaimer{text-align:center;font-size:11px;color:var(--slate);padding:10px 20px 20px;max-width:1180px;margin:0 auto;}
+
+  @media(max-width:900px){
+    #authScreen{flex-direction:column;}
+    .auth-brand{padding:36px 28px;}
+    .brand-stats{display:none;}
+    main.app-body{flex-direction:column;}
+    aside.side{flex-direction:row;overflow-x:auto;}
+    aside.side .card{min-width:220px;}
+    .chat-panel{min-height:520px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="authScreen">
+  <div class="auth-brand">
+    <div class="brand-mark"><span class="dot"></span>VITALIS</div>
+    <div class="brand-copy">
+      <div class="eyebrow">Skrining Kesehatan Digital</div>
+      <h1>Pahami gejalamu sebelum bertemu dokter.</h1>
+      <p>Vitalis membantu kamu mengenali gejala awal lewat asisten percakapan, lengkap dengan panduan tingkat urgensi — kapan cukup istirahat di rumah, dan kapan harus segera ke fasilitas kesehatan.</p>
+      <div class="brand-stats">
+        <div><b>24/7</b><span>Asisten siaga</span></div>
+        <div><b>15+</b><span>Kategori gejala</span></div>
+        <div><b>3</b><span>Level urgensi</span></div>
+      </div>
+    </div>
+    <div class="brand-foot">
+      <div class="vitals-line">
+        <svg viewBox="0 0 600 34" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <polyline points="0,17 60,17 78,4 96,30 114,17 300,17 318,4 336,30 354,17 600,17 618,4 636,30 654,17 900,17" fill="none" stroke="#3f66b3" stroke-width="1.6"/>
+        </svg>
+      </div>
+      Vitalis bukan pengganti diagnosis dokter. Untuk kondisi darurat, segera hubungi layanan gawat darurat.
+    </div>
+  </div>
+
+  <div class="auth-panel">
+    <div class="auth-card">
+      <h2 id="authHeading">Masuk ke akun kamu</h2>
+      <div class="sub" id="authSub">Lanjutkan sesi konsultasi kesehatanmu.</div>
+
+      <div class="demo-tag">
+        <b>AKUN DEMO</b><br>
+        Email: <b>demo@vitalis.id</b> &nbsp;·&nbsp; Password: <b>demo123</b>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabLoginBtn" onclick="switchTab('login')">Masuk</button>
+        <button class="tab-btn" id="tabRegisterBtn" onclick="switchTab('register')">Daftar Akun</button>
+      </div>
+
+      <div id="loginForm">
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="nama@email.com">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Masukkan password">
+        </div>
+        <button class="btn-primary" onclick="handleLogin()">Masuk</button>
+        <button class="btn-demo" onclick="handleDemoLogin()">Gunakan Akun Demo</button>
+        <div class="auth-msg" id="loginMsg"></div>
+      </div>
+
+      <div id="registerForm" class="hidden">
+        <div class="field">
+          <label>Nama Lengkap</label>
+          <input type="text" id="regName" placeholder="Nama kamu">
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="nama@email.com">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Buat password">
+        </div>
+        <button class="btn-primary" onclick="handleRegister()">Buat Akun</button>
+        <div class="auth-msg" id="registerMsg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="appScreen">
+  <header class="topbar">
+    <div class="brand-mark"><span class="dot"></span>VITALIS</div>
+    <div class="user-chip">
+      <div class="avatar" id="userAvatar">D</div>
+      <div class="user-meta">
+        <div class="name" id="userNameLabel">Demo User</div>
+        <div class="role">Pasien</div>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()">Keluar</button>
+    </div>
+  </header>
+
+  <main class="app-body">
+    <aside class="side">
+      <div class="card">
+        <h3>Ringkasan Sesi</h3>
+        <div class="status-row"><span>Status</span><span class="val">Aktif</span></div>
+        <div class="status-row"><span>Mulai</span><span class="val" id="sessionStart">--:--</span></div>
+        <div class="status-row"><span>Topik dibahas</span><span class="val" id="topicCount">0</span></div>
+      </div>
+      <div class="card">
+        <h3>Tips Cepat</h3>
+        <div class="tip-item">Minum air putih minimal 8 gelas sehari.</div>
+        <div class="tip-item">Istirahat cukup 7–8 jam untuk pemulihan tubuh.</div>
+        <div class="tip-item">Catat gejala baru agar mudah dijelaskan ke dokter.</div>
+      </div>
+      <div class="card emergency-card">
+        <h3>Kontak Darurat</h3>
+        <p>Ambulans / IGD: <b>119</b><br>Jika mengalami gejala berat (sesak napas parah, nyeri dada, pingsan), segera hubungi layanan darurat terdekat.</p>
+      </div>
+    </aside>
+
+    <section class="chat-panel">
+      <div class="chat-head">
+        <div>
+          <h2>Asisten Skrining Kesehatan</h2>
+          <p>Ceritakan gejalamu, asisten akan memberi saran awal dan tingkat urgensi.</p>
+        </div>
+        <div class="session-pill" id="sessionPill">SESI-0001</div>
+      </div>
+      <div class="chat-body" id="chatBody"></div>
+      <div class="quick-replies" id="quickReplies"></div>
+      <div class="chat-input">
+        <input type="text" id="chatInput" placeholder="Tulis gejala kamu di sini..." onkeydown="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()">➤</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="disclaimer">
+    Vitalis memberikan informasi kesehatan umum berbasis kata kunci dan bukan merupakan diagnosis medis. Untuk kepastian, selalu konsultasikan kondisimu dengan dokter atau tenaga kesehatan profesional.
+  </footer>
+</div>
+
+<script>
+const USERS_KEY = 'vitalis_users';
+const SESSION_KEY = 'vitalis_session';
+
+function getUsers(){
+  const data = localStorage.getItem(USERS_KEY);
+  return data ? JSON.parse(data) : {};
+}
+function saveUsers(users){ localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+
+function ensureDemoAccount(){
+  const users = getUsers();
+  if(!users['demo@vitalis.id']){
+    users['demo@vitalis.id'] = { name:'Demo User', password:'demo123' };
+    saveUsers(users);
+  }
+}
+ensureDemoAccount();
+
+function switchTab(tab){
+  const isLogin = tab === 'login';
+  document.getElementById('tabLoginBtn').classList.toggle('active', isLogin);
+  document.getElementById('tabRegisterBtn').classList.toggle('active', !isLogin);
+  document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+  document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+  document.getElementById('authHeading').textContent = isLogin ? 'Masuk ke akun kamu' : 'Buat akun baru';
+  document.getElementById('authSub').textContent = isLogin ? 'Lanjutkan sesi konsultasi kesehatanmu.' : 'Gratis, hanya butuh satu menit.';
+}
+
+function handleRegister(){
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const password = document.getElementById('regPassword').value;
+  const msg = document.getElementById('registerMsg');
+
+  if(!name || !email || !password){
+    msg.textContent = 'Semua kolom wajib diisi.';
+    msg.className = 'auth-msg error';
+    return;
+  }
+  const users = getUsers();
+  if(users[email]){
+    msg.textContent = 'Email sudah terdaftar. Silakan masuk.';
+    msg.className = 'auth-msg error';
+    return;
+  }
+  users[email] = { name, password };
+  saveUsers(users);
+  msg.textContent = 'Akun berhasil dibuat. Silakan masuk.';
+  msg.className = 'auth-msg success';
+  setTimeout(()=>{ switchTab('login'); }, 900);
+}
+
+function handleLogin(){
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const password = document.getElementById('loginPassword').value;
+  const msg = document.getElementById('loginMsg');
+  const users = getUsers();
+
+  if(!users[email] || users[email].password !== password){
+    msg.textContent = 'Email atau password salah.';
+    msg.className = 'auth-msg error';
+    return;
+  }
+  loginSuccess(email, users[email].name);
+}
+function handleDemoLogin(){
+  document.getElementById('loginEmail').value = 'demo@vitalis.id';
+  document.getElementById('loginPassword').value = 'demo123';
+  handleLogin();
+}
+function loginSuccess(email, name){
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ email, name }));
+  showApp(name);
+}
+
+function handleLogout(){
+  localStorage.removeItem(SESSION_KEY);
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('authScreen').style.display = 'flex';
+  document.getElementById('chatBody').innerHTML = '';
+  document.getElementById('loginPassword').value = '';
+}
+
+let topicCount = 0;
+function showApp(name){
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'flex';
+  document.getElementById('userNameLabel').textContent = name;
+  document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('sessionStart').textContent = new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('sessionPill').textContent = 'SESI-' + String(Math.floor(1000+Math.random()*9000));
+  topicCount = 0;
+  document.getElementById('topicCount').textContent = topicCount;
+  initChat();
+}
+
+window.addEventListener('DOMContentLoaded', ()=>{
+  const session = localStorage.getItem(SESSION_KEY);
+  if(session){
+    const s = JSON.parse(session);
+    showApp(s.name);
+  }
+});
+
+const chatBody = document.getElementById('chatBody');
+const quickRepliesBar = document.getElementById('quickReplies');
+
+const gejalaKB = [
+  { keys:['demam','panas tinggi','meriang'], level:'perhatian',
+    reply:'Demam biasanya tanda tubuh sedang melawan infeksi. Perbanyak istirahat, minum air putih, dan kompres hangat. Jika demam di atas 39°C, berlangsung lebih dari 3 hari, atau disertai kejang, segera ke dokter atau IGD.' },
+  { keys:['batuk'], level:'normal',
+    reply:'Batuk umumnya karena iritasi tenggorokan atau infeksi saluran napas ringan. Minum air hangat dan madu bisa membantu meredakan. Jika batuk berdarah atau berlangsung lebih dari 2 minggu, periksa ke dokter.' },
+  { keys:['pilek','hidung tersumbat','flu'], level:'normal',
+    reply:'Pilek umumnya disebabkan virus dan membaik dalam beberapa hari. Istirahat cukup, minum air hangat, dan uap hangat membantu melegakan hidung. Jika disertai demam tinggi lebih dari 3 hari, periksakan diri.' },
+  { keys:['sakit kepala','pusing','migrain'], level:'perhatian',
+    reply:'Sakit kepala sering disebabkan kelelahan, kurang tidur, atau dehidrasi. Istirahat di ruangan tenang dan minum air putih. Jika sangat hebat, tiba-tiba, atau disertai pandangan kabur, segera ke IGD.' },
+  { keys:['sakit perut','perut mual','maag','nyeri lambung'], level:'perhatian',
+    reply:'Sakit perut bisa dari gangguan pencernaan seperti maag. Makan porsi kecil tapi sering, hindari makanan pedas/asam. Jika nyeri sangat hebat atau muntah darah, segera ke IGD.' },
+  { keys:['diare','mencret','bab cair'], level:'perhatian',
+    reply:'Diare berisiko dehidrasi. Perbanyak minum air/oralit dan hindari makanan pedas/berlemak sementara. Jika disertai darah atau demam tinggi, segera periksa ke dokter.' },
+  { keys:['mual','muntah'], level:'normal',
+    reply:'Mual dan muntah bisa disebabkan gangguan pencernaan atau kelelahan. Istirahat dan minum air sedikit demi sedikit. Jika muntah terus-menerus, segera ke fasilitas kesehatan.' },
+  { keys:['sesak napas','sesak nafas','susah bernapas','sulit bernafas'], level:'darurat',
+    reply:'Sesak napas bisa jadi kondisi serius. Jika berat, bibir/kuku membiru, atau tidak membaik, segera cari pertolongan medis darurat (IGD) sekarang juga.' },
+  { keys:['nyeri dada','sakit dada','dada sesak'], level:'darurat',
+    reply:'Nyeri dada bisa berkaitan dengan jantung. Jika menjalar ke lengan/rahang, disertai keringat dingin atau sesak napas, segera hubungi layanan darurat / IGD sekarang juga.' },
+  { keys:['alergi','gatal','ruam','biduran'], level:'normal',
+    reply:'Reaksi alergi ringan biasanya bisa diredakan dengan menghindari pemicu dan kompres dingin. Jika muncul bengkak di wajah/tenggorokan atau sesak napas, itu tanda alergi berat — segera ke IGD.' },
+  { keys:['insomnia','susah tidur','sulit tidur'], level:'normal',
+    reply:'Susah tidur bisa dipengaruhi stres atau kebiasaan sebelum tidur. Coba atur jadwal tidur teratur dan hindari layar HP serta kafein di malam hari.' },
+  { keys:['stres','cemas','anxiety','khawatir berlebihan'], level:'perhatian',
+    reply:'Stres dan cemas berlebihan wajar sesekali, namun jika terus berlangsung dan mengganggu keseharian, bicara dengan psikolog atau tenaga profesional kesehatan mental akan sangat membantu.' },
+  { keys:['lelah','capek','lemas','kurang energi'], level:'normal',
+    reply:'Rasa lelah berlebihan bisa karena kurang tidur, kurang gizi, atau aktivitas berlebih. Pastikan istirahat cukup dan makan bergizi seimbang. Jika berlangsung lama, periksakan ke dokter.' },
+  { keys:['nyeri sendi','sakit sendi','sakit otot','pegal'], level:'normal',
+    reply:'Nyeri otot/sendi biasa terjadi setelah aktivitas fisik berat. Istirahat, kompres hangat/dingin, dan peregangan ringan membantu. Jika bengkak atau nyeri tak kunjung membaik, periksa ke dokter.' }
+];
+
+const sapaan = ['halo','hai','hi','pagi','siang','malam','permisi'];
+const terimaKasih = ['terima kasih','makasih','thanks','oke','ok'];
+const sevLabel = { normal:'Normal', perhatian:'Perhatian', darurat:'Darurat' };
+
+function matchGejala(text){
+  for(const item of gejalaKB){
+    if(item.keys.some(k => text.includes(k))) return item;
+  }
+  return null;
+}
+
+function botReply(userText){
+  const text = userText.toLowerCase();
+  const match = matchGejala(text);
+  if(match){
+    topicCount++;
+    document.getElementById('topicCount').textContent = topicCount;
+    return { level:match.level, text:match.reply };
+  }
+  if(sapaan.some(s => text.includes(s))){
+    return { level:null, text:'Halo! Saya asisten skrining kesehatan Vitalis. Silakan ceritakan gejala yang kamu rasakan, misalnya "saya demam dan batuk".' };
+  }
+  if(terimaKasih.some(s => text.includes(s))){
+    return { level:null, text:'Sama-sama! Jaga kesehatan selalu ya. Ada gejala lain yang ingin ditanyakan?' };
+  }
+  return { level:null, text:'Maaf, saya belum mengenali gejala tersebut. Coba jelaskan lebih spesifik (contoh: demam, batuk, sakit kepala, sesak napas), atau konsultasikan langsung ke dokter.' };
+}
+
+function timeNow(){
+  return new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+}
+
+function addMessage(text, sender, level){
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + sender;
+
+  const meta = document.createElement('div');
+  meta.className = 'msg-meta';
+  const who = document.createElement('span');
+  who.textContent = (sender === 'user' ? 'Kamu' : 'Asisten') + ' · ' + timeNow();
+  meta.appendChild(who);
+  if(level){
+    const badge = document.createElement('span');
+    badge.className = 'sev-badge sev-' + level;
+    badge.textContent = sevLabel[level];
+    meta.appendChild(badge);
+  }
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg';
+  bubble.textContent = text;
+
+  row.appendChild(meta);
+  row.appendChild(bubble);
+  chatBody.appendChild(row);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function sendMessage(){
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text) return;
+  addMessage(text, 'user', null);
+  input.value = '';
+  setTimeout(()=>{
+    const res = botReply(text);
+    addMessage(res.text, 'bot', res.level);
+  }, 400);
+}
+
+function sendQuickReply(text){
+  document.getElementById('chatInput').value = text;
+  sendMessage();
+}
+
+function initChat(){
+  chatBody.innerHTML = '';
+  addMessage('Halo! Saya asisten skrining Vitalis. Ceritakan gejala kesehatan yang kamu rasakan, dan saya akan bantu memberi saran awal beserta tingkat urgensinya.', 'bot', null);
+
+  const quickList = ['Demam','Batuk','Sakit kepala','Sakit perut','Sesak napas'];
+  quickRepliesBar.innerHTML = '';
+  quickList.forEach(q=>{
+    const btn = document.createElement('button');
+    btn.className = 'qr-btn';
+    btn.textContent = q;
+    btn.onclick = () => sendQuickReply(q);
+    quickRepliesBar.appendChild(btn);
+  });
+}
+</script>
+</body>
+</html>
